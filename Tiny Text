@@ -1,0 +1,123 @@
+# ----- Tiny Text Adventure Starter ------
+
+def ask(prompt):
+    """Get normalized user input"""
+    return input(prompt)
+
+def pause():
+    input("\n(press Enter to continue)")
+
+# ----- Game State -----
+
+state = {
+    "location": "home",
+    "inventory": set(),
+    "quest_complete": False,
+    "visited":set(),
+}
+
+# ---- Scenes ----
+def home():
+    print("\n[Home]")
+    print("You stand at your cottage crossroads.")
+    print("Directions: west (forest), east (mountains), north (river), south (village)")
+    while True:
+        choice = ask("> ")
+        if choice in {"w", "west"}:
+            return "forest"
+        if choice in {"e", "east"}:
+            return "mountains"
+        if choice in {"n", "north"}:
+            return "river"
+        if choice in {"s", "south"}:
+            return "village"
+        print("Not a valid direction. Try west/east/north/south")
+def forest():
+    print("\n[Forest]")
+    if "key" not in state["inventory"]:
+        print("Among roots of an old oak, you spot something glinting: a small brass KEY.")
+        take = ask("Take the key? (yes/no) >")
+        if take in {"y", "yes"}:
+            state["inventory"].add("key")
+            print("You pick up the key.")
+
+    else:
+        print("Tall pines whisper. You've already searched here.")
+    return "home"
+
+def mountains():
+    print("\n[Mountains]")
+    if "torch" not in state["inventory"]:
+        print("A trader offers you a TORCH if you answer a riddle.")
+        print("What data type is 6.3")
+        ans = ask(">")
+        if ans == "float":
+            print("Trader grins. 'Corect'. You recieve a torch")
+            state["inventory"]. add("torch")
+        else:
+            print("“Close, but no.” Maybe study and return.")
+    else:
+        print("Crisp air. Your Torch is ready for dark places")
+    return "home"
+
+def river():
+    print("\n[River]")
+    if "key" in state["inventory"]:
+        print("You find a locked ferry chain.")
+        use = ask("Use your key to unlock the chain? (yes/no) >")
+        if use in {"y", "yes"}:
+            print("The ferry drifts across. You reach the far bank and a shadowy cave.")
+            return "cave"
+    else:
+        print("Water rushes by. A chained ferry blocks the crossing (needs a key)")
+    return "home"
+
+def cave():
+    print("\n[Cave Entrance]")
+    if "torch" not in state["inventory"]:
+        print("It's too dark to proceed without a torch")
+        return "home"
+    print("Your torch flares. Deeper in, a pedestal holds a carved STONE")
+    take = ask ("Take the stone? (yes/no) >")
+    if take in {"y", "yes"}:
+        state["inventory"].add("stone")
+        print("Warmth pulses through the stone... a path opens back toward the village")
+        state["quest_complete"] = True
+    return "village"
+
+def village():
+    print("\n[Village Square]")
+    if state["quest_complete"] and "stone" in state ["inventory"]:
+        print("The elder sees the stone and smiles.'You've restored the ward'")
+        print("🎉 You WIN! Thanks for playing.")
+        return "end"
+    elif not state["quest_complete"]:
+        print("Merchants bustle. Rumors mention a cave across the river...")
+    else:
+        print("Villagers greet you")
+    return"home"
+
+# Map names to functions
+SCENES = {
+    "home": home,
+    "forest": forest,
+    "mountains": mountains,
+    "river": river,
+    "cave": cave,
+    "village": village,
+}
+
+# ---- Game Loop ------
+def main():
+    print("Welcome to Crossroads.\nType directions or answers as prompted.")
+    state["location"] = "home"
+    while True:
+        loc = state["location"]
+        nxt = SCENES[loc]()
+        if nxt == "end":
+            break
+        state["location"] = nxt
+        pause()
+
+if __name__ == "__main__":
+    main()
